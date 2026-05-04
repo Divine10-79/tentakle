@@ -1,0 +1,15 @@
+.box {
+    width: 200px;
+    height: 200px;
+    background-color: rgb(169, 234, 166);
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+p {
+    font-size: 100px;
+    font-weight: bolder;
+    color: rgb(46, 158, 213);
+}

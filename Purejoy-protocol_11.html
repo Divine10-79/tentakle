@@ -1,0 +1,181 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>Pure Joy | Premium Store</title> 
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap " rel="stylesheet"> 
+<style> 
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif} body{background:linear-gradient(135deg,#fdfbfb,#ebedee);color:#222;overflow-x:hidden} nav{display:flex;justify-content:space-between;align-items:center;padding:18px 
+50px;background:#ffffffcc;backdrop-filter:blur(10px);position:sticky;top:0;z-index:1000;box-shado w:0 4px 20px rgba(0,0,0,0.05)} 
+.logo{font-size:32px;font-weight:700;background:linear-gradient(45deg,#ff6a00,#ee0979);-webki t-background-clip:text;color:transparent;cursor:pointer;transition:0.3s;letter-spacing:2px;text-sha dow:0 2px 5px rgba(0,0,0,0.2)} .logo:hover{transform:scale(1.1)} 
+.nav-links{display:flex;gap:10px} 
+.nav-links button{padding:10px 
+20px;border:none;border-radius:25px;background:#111;color:#fff;cursor:pointer;transition:0.3s;fo nt-weight:600} 
+.nav-links button:hover{background:#ff6a00;transform:translateY(-2px)} 
+.container{max-width:1200px;margin:auto;padding:50px 20px} 
+.hidden{display:none} 
+.hero{text-align:center;margin-bottom:40px;animation:fadeIn 1s ease} 
+.hero h1{font-size:40px;margin-bottom:10px} 
+.hero p{color:#666} 
+.grid{display:grid;gap:25px} 
+.products-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))} .card{background:#fff;padding:20px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);transition:0.3s;animation:fadeUp 0.6s ease;position:relative} 
+.card:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(0,0,0,0.15)} 
+.card img{width:100%;height:200px;object-fit:cover;border-radius:14px;margin-bottom:12px} 
+.card h3{margin-bottom:6px} 
+.price{font-weight:700;color:#ee0979;margin:8px 0} 
+.stars span{font-size:20px;cursor:pointer;color:#ccc;transition:0.2s} 
+.stars span.active{color:gold;transform:scale(1.2)} 
+input,textarea,select{width:100%;padding:10px;margin:8px 0 
+14px;border-radius:10px;border:1px solid #ddd} button.primary{background:linear-gradient(45deg,#ff6a00,#ee0979);color:#fff;border:none;paddi ng:10px 18px;border-radius:20px;cursor:pointer;transition:0.3s} button.primary:hover{opacity:0.85;transform:translateY(-2px)} .form-box{background:#fff;padding:30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.08)} 
+.review{background:#f3f3f3;padding:10px;border-radius:10px;margin-top:8px;font-size:14px} 
+.edit-btn{background:#0095ff;margin-top:6px} footer{text-align:center;padding:30px;background:#111;color:#fff;margin-top:50px} 
+@keyframes fadeIn{from{opacity:0}to{opacity:1}} 
+@keyframes 
+fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}} </style> 
+</head> 
+<body> 
+ 
+<nav> 
+<div class="logo" onclick="showStore()">✨ Pure Joy ✨</div> 
+<div class="nav-links"> 
+<button onclick="showStore()">Store</button> 
+<button id="ownerBtn" onclick="showDashboard()">Owner</button> 
+</div> 
+</nav> 
+ 
+<div id="storePage" class="container"> 
+<div class="hero"> 
+<h1>Experience Premium Household & Fragrance Care</h1> 
+<p>Browse, rate, and review our curated Pure Joy collection.</p> 
+<input type="text" id="searchBar" placeholder="Search products..."> 
+<select id="categoryFilter"> 
+<option value="all">All Categories</option> 
+<option value="household">Household</option> 
+<option value="perfume">Perfume</option> 
+</select> 
+<select id="sortFilter"> 
+<option value="none">Sort By</option> 
+<option value="priceLow">Price: Low to High</option> 
+<option value="priceHigh">Price: High to Low</option> 
+<option value="rating">Highest Rating</option> 
+</select> 
+</div> 
+ 
+<!-- Featured Products --> 
+<div id="featuredSection" class="grid products-grid" style="margin-bottom:40px"></div> 
+ 
+<div class="grid products-grid" id="productList"></div> 
+</div> 
+ 
+<div id="dashboardPage" class="container hidden"> 
+<h2>Owner Dashboard</h2> 
+<div class="form-box"> 
+<input type="text" id="name" placeholder="Product Name"> 
+<select id="categorySelect"> 
+<option value="household">Household</option> 
+<option value="perfume">Perfume</option> 
+</select> 
+<input type="file" id="imageFile" accept="image/*"> <img id="previewImage" src="" alt="Preview" style="display:none;width:100%;height:200px;object-fit:cover"> 
+<textarea id="description" placeholder="Product Description"></textarea> 
+<input type="number" id="price" placeholder="Price"> 
+<input type="number" id="stock" placeholder="Stock Quantity"> 
+<button class="primary" onclick="addProduct()">Publish Product</button> 
+</div> 
+</div> 
+ 
+<footer>© 2026 Pure Joy. Crafted with elegance.</footer> 
+ 
+<script> let products = JSON.parse(localStorage.getItem('purejoy_products')) || []; let isOwner = true; // Owner dashboard always accessible locally 
+ 
+// Navigation function showDashboard(){   document.getElementById('dashboardPage').classList.remove('hidden');   document.getElementById('storePage').classList.add('hidden');   displayProducts(); 
+} 
+function showStore(){   document.getElementById('storePage').classList.remove('hidden');   document.getElementById('dashboardPage').classList.add('hidden'); 
+} 
+ 
+// Image preview const imageFileInput = document.getElementById('imageFile'); const previewImage = document.getElementById('previewImage'); imageFileInput.addEventListener('change', function(){   if(this.files && this.files[0]){     const reader = new FileReader();     reader.onload = function(e){ previewImage.src = e.target.result; previewImage.style.display = 
+'block'; };     reader.readAsDataURL(this.files[0]);   } 
+}); 
+ 
+function saveProducts(){   localStorage.setItem('purejoy_products', JSON.stringify(products)); 
+} 
+ 
+function addProduct(){   const name = document.getElementById('name').value;   const description = document.getElementById('description').value;   const price = document.getElementById('price').value;   const category = document.getElementById('categorySelect').value;   const stock = document.getElementById('stock').value || 0; 
+  if(!name || !description || !price || !previewImage.src){ alert('Complete all fields including image'); return; }   products.push({name, image: previewImage.src, description, price, stock, category, reviews: 
+[]}); 
+  saveProducts(); displayProducts();   document.getElementById('name').value='';   document.getElementById('description').value='';   document.getElementById('price').value='';   document.getElementById('stock').value='';   previewImage.style.display='none'; previewImage.src='';   imageFileInput.value=''; 
+} 
+ 
+function deleteProduct(index){   products.splice(index,1);   saveProducts(); displayProducts(); 
+} 
+ 
+function editProduct(index){   const p = products[index];   const newName = prompt('Edit Name', p.name);   const newPrice = prompt('Edit Price', p.price);   const newStock = prompt('Edit Stock', p.stock);   const newDesc = prompt('Edit Description', p.description);   if(newName) p.name = newName;   if(newPrice) p.price = newPrice;   if(newStock) p.stock = newStock;   if(newDesc) p.description = newDesc;   saveProducts(); displayProducts(); 
+} 
+ 
+function setRating(index, star){   products[index].tempRating = star;   displayProducts(); 
+} 
+ 
+function submitReview(index){   const text = document.getElementById('review-'+index).value;   if(!text || !products[index].tempRating){ alert('Add rating and comment'); return; }   products[index].reviews.push({text, rating: products[index].tempRating, likes: 0});   products[index].tempRating = 0;   saveProducts(); displayProducts(); 
+} 
+ 
+function likeReview(pIndex, rIndex){   if(products[pIndex].reviews[rIndex].likes === undefined) products[pIndex].reviews[rIndex].likes 
+= 0; 
+  products[pIndex].reviews[rIndex].likes++;   saveProducts(); displayProducts(); 
+} 
+ 
+function sortProductReviews(productIndex, method){ 
+  if(method==='likes') products[productIndex].reviews.sort((a,b)=>b.likes - a.likes);   if(method==='recent') products[productIndex].reviews.reverse();   saveProducts(); displayProducts(); 
+} 
+ 
+const searchBar = document.getElementById('searchBar'); const categoryFilter = document.getElementById('categoryFilter'); const sortFilter = document.getElementById('sortFilter'); searchBar.addEventListener('input', displayProducts); categoryFilter.addEventListener('change', displayProducts); sortFilter.addEventListener('change', displayProducts); 
+ 
+function displayProducts(){   const list = document.getElementById('productList');    list.innerHTML=''; 
+ 
+  // Featured products   const featuredDiv = document.getElementById('featuredSection');   featuredDiv.innerHTML='';   const featured = products.filter(p=>p.reviews.length>0) 
+    .sort((a,b)=>{       const aAvg = a.reviews.reduce((x,y)=>x+y.rating,0)/a.reviews.length;       const bAvg = b.reviews.reduce((x,y)=>x+y.rating,0)/b.reviews.length;       return bAvg-aAvg; 
+    }).slice(0,3);   featured.forEach(p=>{     featuredDiv.innerHTML+=` 
+      <div class="card" style="border:2px solid #ee0979;"> 
+        <img src="${p.image}" alt="${p.name}"> 
+        <h3>${p.name}</h3> 
+        <div class="price">$${p.price} | Stock: ${p.stock}</div> 
+        ${p.stock==0?'<div style="position:absolute;top:10px;right:10px;background:red;color:white;padding:4px 8px;border-radius:12px;font-weight:700;">Out of Stock</div>':''} 
+      </div> 
+    `; 
+  }); 
+ 
+  // Filtered product list 
+  const searchTerm = searchBar.value.toLowerCase();   const catFilter = categoryFilter.value;   let filtered = products.filter(p=>p.name.toLowerCase().includes(searchTerm) && (catFilter==='all'||p.category===catFilter)); 
+ 
+  if(sortFilter.value==='priceLow') filtered.sort((a,b)=>a.price-b.price);   if(sortFilter.value==='priceHigh') filtered.sort((a,b)=>b.price-a.price);   if(sortFilter.value==='rating') filtered.sort((a,b)=>{     const aAvg = a.reviews.length>0?a.reviews.reduce((x,y)=>x+y.rating,0)/a.reviews.length:0;     const bAvg = b.reviews.length>0?b.reviews.reduce((x,y)=>x+y.rating,0)/b.reviews.length:0;     return bAvg-aAvg; 
+  }); 
+ 
+  filtered.forEach((product,index)=>{     let avg = product.reviews.length>0 ? 
+(product.reviews.reduce((a,b)=>a+b.rating,0)/product.reviews.length).toFixed(1)+' ★' : 'No ratings';     let starsHTML='';     for(let i=1;i<=5;i++) starsHTML+=`<span class='${product.tempRating>=i?'active':''}' onclick='setRating(${index},${i})'>★</span>`; 
+ 
+    list.innerHTML+=`       <div class='card'> 
+        <img src='${product.image}' alt='${product.name}'> 
+        <h3>${product.name}</h3>         ${product.stock==0?'<div style="position:absolute;top:10px;right:10px;background:red;color:white;padding:4px 
+8px;border-radius:12px;font-weight:700;">Out of Stock</div>':''}         <p>${product.description}</p> 
+        <div class='price'>$${product.price} | Stock: ${product.stock}</div> 
+        <div style='margin-bottom:10px;font-weight:600'>Average: ${avg}</div> 
+        <div class='stars'>${starsHTML}</div> 
+        <textarea id='review-${index}' placeholder='Write review or ask question'></textarea> 
+        <button class='primary' onclick='submitReview(${index})'>Submit</button> 
+        <button class='primary edit-btn' onclick='editProduct(${index})'>Edit Product</button> 
+        <button class='primary' style='background:red;margin-top:6px' onclick='deleteProduct(${index})'>Delete Product</button>         <div style='margin-top:10px'>           Sort Reviews: 
+          <select onchange='sortProductReviews(${index},this.value)'> 
+            <option value='recent'>Most Recent</option> 
+            <option value='likes'>Most Liked</option> 
+          </select> 
+          ${product.reviews.map((r,rIndex)=>`<div class='review'><strong>${r.rating}★</strong> - ${r.text} <button onclick='likeReview(${index},${rIndex})'>👍 ${r.likes||0}</button></div>`).join('')} 
+        </div> 
+      </div> 
+    `; 
+  }); 
+} 
+ 
+displayProducts(); 
+</script> 
+</body> 
+</html> 
+ 

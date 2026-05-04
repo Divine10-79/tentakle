@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tenctale — Cursor Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #07070f;
+    --surface: #0e0e1a;
+    --accent: #4fc3f7;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: rgba(255,255,255,0.06);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    cursor: none;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── Custom cursor ── */
+  #cursor-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 3rem;
+    border-bottom: 0.5px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(7,7,15,0.6);
+  }
+
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-family: 'Syne Mono', monospace;
+  }
+
+  .logo span { color: var(--accent2); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  nav ul a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav ul a:hover { color: var(--text); }
+
+  .nav-cta {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border: 0.5px solid var(--accent);
+    color: var(--accent);
+    border-radius: 2rem;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-cta:hover { background: var(--accent); color: var(--bg); }
+
+  /* ── Hero ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 0.5px solid rgba(79,195,247,0.3);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    margin-bottom: 2rem;
+    font-family: 'Syne Mono', monospace;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent2);
+  }
+
+  .hero-sub {
+    max-width: 520px;
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    padding: 0.8rem 2rem;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 2rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(79,195,247,0.3);
+  }
+
+  .btn-ghost {
+    padding: 0.8rem 2rem;
+    border: 0.5px solid var(--border);
+    color: var(--text);
+    border-radius: 2rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--muted); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollDrop 1.5s infinite;
+  }
+
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── Demo section ── */
+  #demo {
+    padding: 8rem 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .section-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+
+  .demo-box {
+    width: 100%;
+    max-width: 860px;
+    height: 480px;
+    border-radius: 1.5rem;
+    border: 0.5px solid var(--border);
+    background: #0a0a14;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .demo-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: none;
+  }
+
+  .demo-label {
+    position: absolute;
+    bottom: 1.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Syne Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── Features ── */
+  #features {
+    padding: 8rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .features-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 0.5px solid var(--border);
+    border-radius: 1.2rem;
+    overflow: hidden;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: background 0.2s;
+  }
+
+  .feature-card:hover { background: #131325; }
+
+  .feature-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .feature-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .feature-card p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── Stats ── */
+  #stats {
+    padding: 6rem 3rem;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border-top: 0.5px solid var(--border);
+    border-bottom: 0.5px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 180px;
+    text-align: center;
+    padding: 2.5rem 2rem;
+    border-right: 0.5px solid var(--border);
+  }
+
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+    font-family: 'Syne Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+  }
+
+  /* ── CTA ── */
+  #cta {
+    padding: 10rem 2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .cta-glow {
+    position: absolute;
+    width: 600px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(79,195,247,0.07) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  #cta h2 {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  #cta p { color: var(--muted); max-width: 400px; line-height: 1.7; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer p { font-size: 0.78rem; color: var(--muted); }
+
+  .footer-links { display: flex; gap: 2rem; }
+
+  .footer-links a {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--text); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="cursor-canvas"></canvas>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">Ten<span>ctale</span></div>
+  <ul>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#stats">Stats</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Get Started</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="badge">Interactive cursor experience</div>
+  <h1>Your cursor,<br /><em>alive.</em></h1>
+  <p class="hero-sub">Tenctale transforms your mouse into a living creature — a glowing orb trailed by ten fluid tentacles that react to every movement in real time.</p>
+  <div class="hero-btns">
+    <a href="#demo" class="btn-primary">Try the Demo</a>
+    <a href="#features" class="btn-ghost">Learn More</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- Demo -->
+<section id="demo">
+  <span class="section-label">Live Preview</span>
+  <h2 class="section-title">Move your cursor inside</h2>
+  <div class="demo-box">
+    <canvas class="demo-canvas" id="demo-canvas"></canvas>
+    <span class="demo-label">Move your cursor here</span>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="features-header">
+    <span class="section-label">What makes it special</span>
+    <h2 class="section-title">Built for beauty &amp; performance</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(79,195,247,0.1);">🌊</div>
+      <h3>Fluid Physics</h3>
+      <p>Each tentacle is simulated with inverse kinematics — natural, organic motion that feels alive with every movement.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(167,139,250,0.1);">✦</div>
+      <h3>10 Tentacles</h3>
+      <p>Exactly ten distinct tentacles fan out gracefully from the orb head, spreading wider as they trail behind.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(52,211,153,0.1);">⚡</div>
+      <h3>60fps Canvas</h3>
+      <p>Rendered on a raw HTML5 Canvas using requestAnimationFrame — silky smooth at full frame rate, no libraries needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(79,195,247,0.1);">🎨</div>
+      <h3>Glowing Palette</h3>
+      <p>Iridescent hues shift across each tentacle with pulsing alpha — a living light show that's hypnotic to watch.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(167,139,250,0.1);">📱</div>
+      <h3>Touch Friendly</h3>
+      <p>Works on mobile and tablet too — drag your finger to control the orb and watch the tentacles follow.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(52,211,153,0.1);">🔧</div>
+      <h3>Zero Dependencies</h3>
+      <p>Pure vanilla JavaScript. No frameworks, no libraries, no build steps. Drop one script tag and it just works.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section id="stats">
+  <div class="stat">
+    <div class="stat-num">10</div>
+    <div class="stat-label">Tentacles</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">60</div>
+    <div class="stat-label">FPS Target</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">24</div>
+    <div class="stat-label">Segments Each</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">0</div>
+    <div class="stat-label">Dependencies</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <span class="section-label">Get started today</span>
+  <h2>Make your site<br />unforgettable.</h2>
+  <p>Add the Tenctale cursor to your project in minutes and leave every visitor mesmerised.</p>
+  <a href="#demo" class="btn-primary">Try the Demo</a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="logo" style="font-size:0.9rem;">Ten<span>ctale</span></div>
+  <p>© 2026 Tenctale. Crafted with curiosity.</p>
+  <div class="footer-links">
+    <a href="#">Docs</a>
+    <a href="#">GitHub</a>
+    <a href="#">Twitter</a>
+  </div>
+</footer>
+
+<script>
+// ── Shared tentacle engine ──
+const NUM_TENTACLES = 10;
+const SEGMENTS = 24;
+const SEG_LEN = 15;
+
+function buildTentacles(startX, startY) {
+  const arr = [];
+  for (let i = 0; i < NUM_TENTACLES; i++) {
+    const pts = [];
+    for (let s = 0; s < SEGMENTS; s++) pts.push({ x: startX, y: startY });
+    arr.push({ index: i, angle: (i / NUM_TENTACLES) * Math.PI * 2, hue: 170 + i * 19, pts });
+  }
+  return arr;
+}
+
+function updateTentacles(tentacles, headX, headY) {
+  for (const t of tentacles) {
+    t.pts[0].x = headX;
+    t.pts[0].y = headY;
+    for (let i = 1; i < SEGMENTS; i++) {
+      const prev = t.pts[i - 1];
+      const curr = t.pts[i];
+      const dx = prev.x - curr.x;
+      const dy = prev.y - curr.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > SEG_LEN) {
+        const ang = Math.atan2(dy, dx);
+        curr.x = prev.x - Math.cos(ang) * SEG_LEN;
+        curr.y = prev.y - Math.sin(ang) * SEG_LEN;
+      }
+      const tf = (i / (SEGMENTS - 1));
+      const spreadForce = tf * tf * 2.2;
+      const desiredX = prev.x - Math.cos(t.angle + Math.PI) * SEG_LEN;
+      const desiredY = prev.y - Math.sin(t.angle + Math.PI) * SEG_LEN;
+      curr.x += (desiredX - curr.x) * spreadForce * 0.04;
+      curr.y += (desiredY - curr.y) * spreadForce * 0.04;
+    }
+  }
+}
+
+function drawTentacles(ctx, tentacles, time) {
+  for (const t of tentacles) {
+    const pts = t.pts;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 0.002 + t.index * 0.9);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2;
+      const my = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+
+    const g = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[pts.length - 1].x, pts[pts.length - 1].y);
+    g.addColorStop(0, `hsla(${t.hue},90%,75%,${pulse * 0.9})`);
+    g.addColorStop(0.4, `hsla(${t.hue + 20},85%,60%,${pulse * 0.6})`);
+    g.addColorStop(1, `hsla(${t.hue},70%,40%,0)`);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = `hsla(${t.hue},100%,70%,0.4)`;
+    ctx.shadowBlur = 7;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawHead(ctx, hx, hy, time) {
+  const pulse = 1 + 0.1 * Math.sin(time * 0.006);
+  const r = 10 * pulse;
+  const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 3.5);
+  glow.addColorStop(0, 'rgba(120,220,255,0.3)');
+  glow.addColorStop(1, 'rgba(120,220,255,0)');
+  ctx.beginPath();
+  ctx.arc(hx, hy, r * 3.5, 0, Math.PI * 2);
+  ctx.fillStyle = glow;
+  ctx.fill();
+  const core = ctx.createRadialGradient(hx - r * 0.3, hy - r * 0.3, 0, hx, hy, r);
+  core.addColorStop(0, '#e0f8ff');
+  core.addColorStop(0.4, '#60cfff');
+  core.addColorStop(1, '#1a6fff');
+  ctx.beginPath();
+  ctx.arc(hx, hy, r, 0, Math.PI * 2);
+  ctx.fillStyle = core;
+  ctx.fill();
+}
+
+// ── Global cursor canvas ──
+const cc = document.getElementById('cursor-canvas');
+const cctx = cc.getContext('2d');
+let cw, ch;
+
+function resizeCursor() {
+  cw = cc.width = window.innerWidth;
+  ch = cc.height = window.innerHeight;
+}
+resizeCursor();
+window.addEventListener('resize', resizeCursor);
+
+const globalMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+window.addEventListener('mousemove', e => { globalMouse.x = e.clientX; globalMouse.y = e.clientY; });
+
+const globalHead = { x: globalMouse.x, y: globalMouse.y };
+const globalTentacles = buildTentacles(globalMouse.x, globalMouse.y);
+
+function cursorLoop(time) {
+  cctx.clearRect(0, 0, cw, ch);
+  globalHead.x += (globalMouse.x - globalHead.x) * 0.12;
+  globalHead.y += (globalMouse.y - globalHead.y) * 0.12;
+  updateTentacles(globalTentacles, globalHead.x, globalHead.y);
+  drawTentacles(cctx, globalTentacles, time);
+  drawHead(cctx, globalHead.x, globalHead.y, time);
+  requestAnimationFrame(cursorLoop);
+}
+requestAnimationFrame(cursorLoop);
+
+// ── Demo canvas ──
+const dc = document.getElementById('demo-canvas');
+const dctx = dc.getContext('2d');
+
+function resizeDemo() {
+  dc.width = dc.offsetWidth;
+  dc.height = dc.offsetHeight;
+}
+resizeDemo();
+window.addEventListener('resize', resizeDemo);
+
+const demoMouse = { x: dc.offsetWidth / 2, y: dc.offsetHeight / 2 };
+const demoHead = { x: demoMouse.x, y: demoMouse.y };
+const demoTentacles = buildTentacles(demoMouse.x, demoMouse.y);
+
+dc.addEventListener('mousemove', e => {
+  const r = dc.getBoundingClientRect();
+  demoMouse.x = e.clientX - r.left;
+  demoMouse.y = e.clientY - r.top;
+});
+
+dc.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const r = dc.getBoundingClientRect();
+  demoMouse.x = e.touches[0].clientX - r.left;
+  demoMouse.y = e.touches[0].clientY - r.top;
+}, { passive: false });
+
+function demoLoop(time) {
+  dctx.fillStyle = 'rgba(10,10,20,0.22)';
+  dctx.fillRect(0, 0, dc.width, dc.height);
+  demoHead.x += (demoMouse.x - demoHead.x) * 0.12;
+  demoHead.y += (demoMouse.y - demoHead.y) * 0.12;
+  updateTentacles(demoTentacles, demoHead.x, demoHead.y);
+  drawTentacles(dctx, demoTentacles, time);
+  drawHead(dctx, demoHead.x, demoHead.y, time);
+  requestAnimationFrame(demoLoop);
+}
+requestAnimationFrame(demoLoop);
+</script>
+</body>
+</html>
